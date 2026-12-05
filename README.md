@@ -1,7 +1,7 @@
 # PZ Log Viewer
 
 [![Game: Project Zomboid](https://images.obnox.dev/GAME_PROJECTZOMBOID)](https://steamcommunity.com/app/108600)
-[![Latest Release](https://images.obnox.dev/RELEASE_v1.2.0)](https://github.com/ObnoxiouslyNoxious/PZ-LogViewer/releases/latest)
+[![Latest Release](https://images.obnox.dev/RELEASE_v1.3.0)](https://github.com/ObnoxiouslyNoxious/PZ-LogViewer/releases/latest)
 [![License: MIT](https://images.obnox.dev/LICENSE_MIT)](https://opensource.org/licenses/MIT)
 ![Python 3.X](https://images.obnox.dev/PYTHON_3.X)
 
@@ -57,7 +57,7 @@ A real-time log viewer for Project Zomboid client/server logs. Displays both cli
 
 ```json
 {
-    "version": "1.2.0",
+    "version": "1.3.0",
     "logsDir": "SET_FILEPATH_HERE",
     "host": "127.0.0.1",
     "port": 8080
@@ -89,7 +89,7 @@ Edit `config.json` to change settings:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `version` | `1.2.0` | Log Viewer version |
+| `version` | `1.3.0` | Log Viewer version |
 | `logsDir` | `SET_FILEPATH_HERE` | Path to your Zomboid Logs folder |
 | `host` | `127.0.0.1` | Server bind address |
 | `port` | `8080` | Server port |
