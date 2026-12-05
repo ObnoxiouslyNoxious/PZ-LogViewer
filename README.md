@@ -34,7 +34,8 @@ A real-time log viewer for Project Zomboid client/server logs. Displays both cli
 
 - **Real-time updates**: Auto-refreshes every 0.5 seconds
 - **Dual-panel view**: Client log and server log side by side
-- **Syntax highlighting**: Errors in yellow, stack traces in red
+- **Syntax highlighting**: Warnings in yellow, errors and stack traces in red
+- **Line highlighting**: The target icon in the bottom left corner highlights lines containing a word, in a text colour of your choice
 - **Resizable panels**: Drag the divider to adjust panel widths
 - **Auto-scroll**: Automatically scrolls to bottom on new content
 

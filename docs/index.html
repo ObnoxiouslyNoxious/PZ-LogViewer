@@ -19,6 +19,7 @@
   --muted:#9aa0a8;
   --accent:#ffffff;
   --bad:#ff7b72;
+  --hl:#3cfe39;
   --ink-bw:14px;
   --ink-slice:55;
   --ink-bw-in:10px;
@@ -71,8 +72,9 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .box::-webkit-scrollbar-thumb { background:#4a4f57; border-radius:7px; border:3px solid var(--field); }
 .box::-webkit-scrollbar-thumb:hover { background:#6b717a; }
 
-.e { color:#ffeb3b; }
+.w { color:#ffeb3b; }
 .s { color:var(--bad); }
+.tr { font-weight:700; }
 
 .arw { display:flex; align-items:center; padding:0 0.35rem; }
 .arw img { display:block; width:14px; height:14px; }
@@ -87,6 +89,19 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 #wrap.one #div { display:none; }
 #div { width:8px; background:transparent; cursor:col-resize; flex-shrink:0; }
 #div:hover { background:rgba(255,255,255,0.25); }
+#find { position:fixed; left:14px; bottom:14px; z-index:5; display:flex; align-items:center; gap:6px; border:var(--ink-bw-in) solid transparent; border-image:url("img/InkRollInnerCharcoal.png") var(--ink-slice-in) fill / var(--ink-bw-in) stretch; }
+#fb { display:flex; align-items:center; justify-content:center; min-width:30px; height:30px; background:none; border:1px solid transparent; border-radius:4px; color:var(--text); cursor:pointer; font:inherit; font-size:0.8rem; text-transform:uppercase; }
+#fb img { display:block; width:28px; height:28px; object-fit:contain; }
+#fb:hover { filter:brightness(1.3); }
+#find.act #fb { border-color:var(--hl); }
+#fx { display:flex; align-items:center; gap:6px; width:0; overflow:hidden; visibility:hidden; margin-left:-6px; transition:width 0.2s,margin 0.2s,visibility 0.2s; }
+#find.open #fx { width:260px; visibility:visible; margin-left:0; }
+#fq { flex:1; min-width:0; height:24px; padding:0 6px; background:var(--field); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family:var(--mono); font-size:12px; }
+#fq:focus { outline:1px solid var(--accent); }
+#fc { flex-shrink:0; width:28px; height:24px; padding:0; background:none; border:0; cursor:pointer; }
+input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.box-inner { padding-bottom:50px; }
+.box-inner span.h { display:block; background:#000; color:var(--hl); }
 </style>
 </head>
 <body>
@@ -119,10 +134,15 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 </div>
 <input type="file" id="fic" accept=".txt,.log" style="display:none">
 <input type="file" id="fis" accept=".txt,.log" style="display:none">
+<div id="find">
+  <button id="fb" onclick="tf()" title="Highlight lines" aria-label="Highlight lines" aria-expanded="false"><img src="img/search.png" alt="Find"></button>
+  <div id="fx"><input type="text" id="fq" placeholder="Highlight lines with..." aria-label="Word to highlight" autocomplete="off" spellcheck="false"><input type="color" id="fc" value="#3cfe39" title="Highlight text colour" aria-label="Highlight text colour"></div>
+</div>
 <script>
 var MAXB=2*1024*1024,MAXL=30000,SCAN=6;
 var on=true,tm=null,tk=0,busy=false,root=null,logs=null;
-var RE={e:/\b(error|exception|failed|fatal)\b/i,s:/STACK\s+TRACE|call\s+nil|exception\s+thrown|lua\s+fail|^\s+at\b|^\s+so\.krka\.|^\s+zombie\.|^\s+java\.|\.java:\d+|\.lua:\d+|^\s+Lua[\s:(]|^Stack\s+Trace|^-{4,}/i,t:/^\[/};
+var RE={h:/^(?:\[[^\]]*\]\s*)?(LOG|DEBUG|TRACE|NOISE|INFO|WARN|WARNING|ERROR|SEVERE|FATAL)\s*:/,n:/^(?:\[|[A-Z][a-z]{2} \d{1,2}, \d{4} )/,k:/STACK\s+TRACE|exception\s+thrown/i,s:/STACK\s+TRACE|call\s+nil|exception\s+thrown|lua\s+fail|^\s+at\s|^Caused by:|^\s*(?:java|jdk|zombie|se\.krka)\.[\w.$\/]+|\.java:\d+|\.lua:\d+|^\s+Lua[\s:(]|^-{4,}/i};
+function cls(st,l){var m=l.match(RE.h);if(m){var w=m[1].charAt(0)==="W";st.base=w?"w":/^(ERROR|SEVERE|FATAL)$/.test(m[1])?"s":"";st.stk=!w&&RE.k.test(l);}else if(RE.n.test(l)){st.base="";st.stk=RE.k.test(l);}else if(RE.s.test(l))st.stk=true;return st.stk?(m?"s":"s tr"):st.base;}
 var P={
   c:{k:"c",ends:"_DebugLog.txt",fixed:null,cur:null,name:null,el:document.getElementById("lc"),box:document.getElementById("bc"),fn:document.getElementById("cf"),ft:document.getElementById("ct"),inp:document.getElementById("fic")},
   s:{k:"s",ends:"_DebugLog-server.txt",fixed:null,cur:null,name:null,el:document.getElementById("ls"),box:document.getElementById("bs2"),fn:document.getElementById("sf"),ft:document.getElementById("st"),inp:document.getElementById("fis")}
@@ -149,7 +169,7 @@ function kp(){if(tm){clearInterval(tm);tm=null;}}
 
 function reset(p){
   p.el.textContent="";
-  p.off=0;p.started=false;p.skip=false;p.buf="";p.stk=false;p.lines=0;p.dec=new TextDecoder("utf-8");
+  p.off=0;p.started=false;p.skip=false;p.buf="";p.st={base:"",stk:false};p.lines=0;p.dec=new TextDecoder("utf-8");
 }
 
 function pad(n){return n<10?"0"+n:""+n;}
@@ -167,9 +187,9 @@ function append(p,text){
   var fr=document.createDocumentFragment();
   for(var i=0;i<parts.length;i++){
     var l=parts[i].replace(/\r$/,""),sp=document.createElement("span");
-    if(RE.s.test(l))p.stk=true;else if(p.stk&&RE.t.test(l))p.stk=false;
-    if(p.stk)sp.className="s";else if(RE.e.test(l))sp.className="e";
+    sp.className=cls(p.st,l);
     sp.textContent=l+"\n";
+    mark(sp);
     fr.appendChild(sp);
   }
   p.el.appendChild(fr);
@@ -325,6 +345,15 @@ function lay(){
 function hide(k){hid[k]=true;hid[k==="c"?"s":"c"]=false;lay();}
 function show(k){hid[k]=false;lay();}
 try{var sv=localStorage.getItem("pzlvHidden")||"";if(sv==="c"||sv==="s"){hid[sv]=true;lay();}}catch(e){}
+
+var term="",fd=document.getElementById("find"),fq=document.getElementById("fq"),fc=document.getElementById("fc"),fb=document.getElementById("fb");
+function mark(sp){sp.classList.toggle("h",term!==""&&sp.textContent.toLowerCase().indexOf(term)>=0);}
+function markAll(){["lc","ls"].forEach(function(id){var el=document.getElementById(id),b=el.parentElement,ab=b.scrollHeight-b.scrollTop-b.clientHeight<30,c=el.children;for(var i=0;i<c.length;i++)mark(c[i]);if(ab)b.scrollTop=b.scrollHeight;});}
+function tf(open){var o=typeof open==="boolean"?open:!fd.classList.contains("open");fd.classList.toggle("open",o);fb.setAttribute("aria-expanded",o);if(o)setTimeout(function(){fq.focus();},50);else fb.focus();}
+function hc(v){fc.value=v;document.documentElement.style.setProperty("--hl",fc.value);}
+fq.addEventListener("keydown",function(e){if(e.key==="Enter"){term=fq.value.trim().toLowerCase();fd.classList.toggle("act",term!=="");markAll();}else if(e.key==="Escape"){e.preventDefault();tf(false);}});
+fc.addEventListener("input",function(){hc(fc.value);try{localStorage.setItem("pzlvColour",fc.value);}catch(e){}});
+try{hc(localStorage.getItem("pzlvColour")||fc.value);}catch(e){hc(fc.value);}
 
 init();
 </script>
