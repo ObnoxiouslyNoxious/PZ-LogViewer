@@ -95,7 +95,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 #fb:hover { filter:brightness(1.3); }
 #find.act #fb { border-color:var(--hl); }
 #fx { display:flex; align-items:center; gap:6px; width:0; overflow:hidden; visibility:hidden; margin-left:-6px; transition:width 0.2s,margin 0.2s,visibility 0.2s; }
-#find.open #fx { width:260px; visibility:visible; margin-left:0; }
+#find.open #fx { width:340px; visibility:visible; margin-left:0; }
 #fq { flex:1; min-width:0; height:24px; padding:0 6px; background:var(--field); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family:var(--mono); font-size:12px; }
 #fq:focus { outline:1px solid var(--accent); }
 #fc { flex-shrink:0; width:28px; height:24px; padding:0; background:none; border:0; cursor:pointer; }
@@ -135,8 +135,8 @@ input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
 <input type="file" id="fic" accept=".txt,.log" style="display:none">
 <input type="file" id="fis" accept=".txt,.log" style="display:none">
 <div id="find">
-  <button id="fb" onclick="tf()" title="Highlight lines" aria-label="Highlight lines" aria-expanded="false"><img src="img/search.png" alt="Find"></button>
-  <div id="fx"><input type="text" id="fq" placeholder="Highlight lines with... separate words with ;" aria-label="Words to highlight, separated by semicolons" autocomplete="off" spellcheck="false"><input type="color" id="fc" value="#3cfe39" title="Highlight text colour" aria-label="Highlight text colour"></div>
+  <button id="fb" onclick="tf()" title="Highlight" aria-label="Highlight" aria-expanded="false"><img src="img/search.png" alt="Find"></button>
+  <div id="fx"><input type="text" id="fq" placeholder="Highlight Lines (E.G. ERROR;WARN;LOG)" aria-label="Words to highlight, separated by semicolons or commas" autocomplete="off" spellcheck="false"><input type="color" id="fc" value="#3cfe39" title="Highlight Text Colour" aria-label="Highlight Text Colour"></div>
 </div>
 <script>
 var MAXB=2*1024*1024,MAXL=30000,SCAN=6;
@@ -351,7 +351,7 @@ function mark(sp){var t=sp.textContent.toLowerCase(),h=false;for(var i=0;i<terms
 function markAll(){["lc","ls"].forEach(function(id){var el=document.getElementById(id),b=el.parentElement,ab=b.scrollHeight-b.scrollTop-b.clientHeight<30,c=el.children;for(var i=0;i<c.length;i++)mark(c[i]);if(ab)b.scrollTop=b.scrollHeight;});}
 function tf(open){var o=typeof open==="boolean"?open:!fd.classList.contains("open");fd.classList.toggle("open",o);fb.setAttribute("aria-expanded",o);if(o)setTimeout(function(){fq.focus();},50);else fb.focus();}
 function hc(v){fc.value=v;document.documentElement.style.setProperty("--hl",fc.value);}
-fq.addEventListener("keydown",function(e){if(e.key==="Enter"){terms=fq.value.split(";").map(function(s){return s.trim().toLowerCase();}).filter(Boolean);fd.classList.toggle("act",terms.length>0);markAll();}else if(e.key==="Escape"){e.preventDefault();tf(false);}});
+fq.addEventListener("keydown",function(e){if(e.key==="Enter"){terms=fq.value.split(/[;,]/).map(function(s){return s.trim().toLowerCase();}).filter(Boolean);fd.classList.toggle("act",terms.length>0);markAll();}else if(e.key==="Escape"){e.preventDefault();tf(false);}});
 fc.addEventListener("input",function(){hc(fc.value);try{localStorage.setItem("pzlvColour",fc.value);}catch(e){}});
 try{hc(localStorage.getItem("pzlvColour")||fc.value);}catch(e){hc(fc.value);}
 
